@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAE Analysis Dashboard | Protected-Type Rigid Flanged Coupling (81 N·m)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cad: {
+              bg: '#0b0f17',
+              panel: '#111827',
+              card: '#161f30',
+              border: '#243147',
+              accent: '#38bdf8',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Engineering Blueprint Grid Background */
+    .cad-grid-bg {
+      background-color: #090d14;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to right, rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #243147;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    .dim-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(11, 15, 23, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- TOP ENGINEERING HEADER BAR -->
+  <header class="sticky top-0 z-40 bg-[#0d131f]/95 backdrop-blur-md border-b border-slate-800 px-4 lg:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-start md:items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center shrink-0 text-sky-400">
+          <!-- Gear / Coupling Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <circle cx="12" cy="12" r="8" stroke-dasharray="3 2" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-2.93-7.07-1.41 1.41M6.34 17.66l-1.41 1.41m0-14.14 1.41 1.41m11.32 11.32 1.41 1.41" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              Design &amp; Prototype of a Protected-Type Rigid Flanged Coupling
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              CAE Rev 1.0 • 81 N·m
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Structural Stress Verification, 3D CAD Assembly Inspection &amp; FDM Prototype Dimensional Metrology
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Quick Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnResetInputs" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Reset to problem baseline parameters">
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset Design Baseline
+        </button>
+        <button id="btnExportReport" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow-sm shadow-sky-500/20 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Copy Engineering Summary
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-sky-500/40 text-slate-100 text-xs font-medium shadow-2xl">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="toastText">Engineering report copied to clipboard.</span>
+  </div>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-5 space-y-6">
+
+    <!-- 1. TOP PERFORMANCE INDICATOR CARDS (KPI ROW) -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <!-- KPI 1: Applied Torque -->
+      <div class="bg-[#111827] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between hover:border-sky-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Applied Torque (T)</span>
+          <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2.5">
+          <div id="kpiTorque" class="text-2xl font-bold font-mono tabular-nums text-white">81.0 N·m</div>
+          <div id="kpiTorqueSub" class="text-[11px] font-mono text-slate-400 mt-1">81,000 N·mm design load</div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Shaft Diameter -->
+      <div class="bg-[#111827] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between hover:border-sky-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Shaft Diameter (D)</span>
+          <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7" />
+              <path stroke-linecap="round" d="M7 17L17 7" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2.5">
+          <div id="kpiShaftDia" class="text-2xl font-bold font-mono tabular-nums text-white">28.0 mm</div>
+          <div id="kpiShaftSub" class="text-[11px] font-mono text-slate-400 mt-1">Min theoretical: 23.96 mm</div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Number of Bolts -->
+      <div class="bg-[#111827] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between hover:border-sky-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Connecting Bolts (n)</span>
+          <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2.5">
+          <div id="kpiBolts" class="text-2xl font-bold font-mono tabular-nums text-white">4 × M7</div>
+          <div id="kpiBoltsSub" class="text-[11px] font-mono text-slate-400 mt-1">PCD D2 = 84 mm (482.1 N/bolt)</div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Maximum Calculated Stress -->
+      <div class="bg-[#111827] border border-slate-800/90 rounded-xl p-4 flex flex-col justify-between hover:border-sky-500/40 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Max Calculated Stress</span>
+          <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2.5">
+          <div id="kpiMaxStress" class="text-2xl font-bold font-mono tabular-nums text-amber-300">47.23 MPa</div>
+          <div id="kpiMaxStressSub" class="text-[11px] font-mono text-slate-400 mt-1">Key Crushing (Allow: 60 MPa)</div>
+        </div>
+      </div>
+
+      <!-- KPI 5: Minimum Factor of Safety -->
+      <div id="kpiFosCard" class="bg-[#111827] border border-emerald-500/30 rounded-xl p-4 flex flex-col justify-between transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Minimum FoS</span>
+          <span id="kpiFosBadge" class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            SAFE
+          </span>
+        </div>
+        <div class="mt-2.5">
+          <div id="kpiMinFos" class="text-2xl font-bold font-mono tabular-nums text-emerald-400">1.27×</div>
+          <div id="kpiMinFosSub" class="text-[11px] font-mono text-slate-400 mt-1">Governing: Key Crushing</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE 3D CAD MODEL VIEWPORT & DESIGN PARAMETERS -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+      <!-- Left 8 Cols: Interactive 3D CAD Viewport -->
+      <div class="xl:col-span-8 bg-[#111827] border border-slate-800 rounded-xl overflow-hidden flex flex-col shadow-xl">
+        <!-- 3D Toolbar Header -->
+        <div class="px-4 py-3 bg-[#151e2e] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <h2 class="text-sm font-semibold text-white">Interactive 3D CAD Assembly — Protected Flanged Coupling</h2>
+          </div>
+
+          <!-- Camera Presets -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-cam="iso" class="cam-btn px-2.5 py-1 text-[11px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition">
+              Isometric
+            </button>
+            <button data-cam="front" class="cam-btn px-2.5 py-1 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+              Axial / Front
+            </button>
+            <button data-cam="side" class="cam-btn px-2.5 py-1 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+              Elevation
+            </button>
+            <button id="btnToggleSection" class="px-2.5 py-1 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+              Half-Section: OFF
+            </button>
+            <button id="btnToggleDims" class="px-2.5 py-1 text-[11px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition">
+              Dims: ON
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Canvas Container -->
+        <div id="canvasWrapper" class="relative w-full h-[430px] sm:h-[490px] cad-grid-bg select-none overflow-hidden">
+          <canvas id="couplingCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Projected 3D Dimension Callout Overlay -->
+          <div id="dimLabelsOverlay" class="absolute inset-0 pointer-events-none overflow-hidden">
+            <div id="lbl-D3" class="dim-label">D3 = 112 mm (Protective Rim)</div>
+            <div id="lbl-D2" class="dim-label">D2 = 84 mm (Bolt PCD)</div>
+            <div id="lbl-D1" class="dim-label">D1 = 56 mm (Hub Ø)</div>
+            <div id="lbl-D" class="dim-label">D = 28 mm (Shaft Ø)</div>
+            <div id="lbl-L" class="dim-label">L = 35 mm (Hub Length)</div>
+            <div id="lbl-t" class="dim-label">t = 18.8 mm (Flange)</div>
+          </div>
+
+          <!-- Top-Left Component Inspection HUD -->
+          <div id="inspectorHud" class="absolute top-3 left-3 max-w-[270px] bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-lg p-3 text-xs pointer-events-auto shadow-lg">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5 mb-1.5">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-sky-400 font-semibold">Component Inspector</span>
+              <span id="inspStatusBadge" class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-400">SAFE</span>
+            </div>
+            <div id="inspPartName" class="font-semibold text-white text-sm">Full Coupling Assembly</div>
+            <p id="inspPartDesc" class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+              Click any 3D component (Shaft, Key, Hub, Flange, Rim, or Bolt) to inspect exact dimensions and stress metrics. Drag to orbit, scroll to zoom.
+            </p>
+            <div id="inspPartMetrics" class="mt-2 pt-1.5 border-t border-slate-800/80 font-mono text-[11px] text-sky-300 space-y-0.5">
+              <div>Torque Rating: 81 N·m</div>
+              <div>Protection: Shrouded Rim (D3=112mm)</div>
+            </div>
+          </div>
+
+          <!-- Bottom-Right Interaction Legend -->
+          <div class="absolute bottom-3 right-3 bg-slate-950/80 backdrop-blur border border-slate-800 rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-slate-400 pointer-events-none">
+            Left-Drag: Rotate • Scroll: Zoom • Right-Drag: Pan • Click: Inspect Part
+          </div>
+        </div>
+
+        <!-- Bottom 3D Controls Bar: Exploded View & Component Visibility -->
+        <div class="px-4 py-3 bg-[#151e2e] border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <!-- Exploded View Slider -->
+          <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+            <label for="explodeSlider" class="text-xs font-medium text-slate-300 whitespace-nowrap flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+              Exploded View:
+            </label>
+            <input id="explodeSlider" type="range" min="0" max="100" value="0" class="flex-1" />
+            <span id="explodeVal" class="text-xs font-mono text-sky-400 w-9 text-right tabular-nums">0%</span>
+          </div>
+
+          <!-- Component Layer Visibility Toggles -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-slate-400 mr-1">Layers:</span>
+            <button data-layer="shafts" class="layer-toggle px-2 py-1 rounded bg-slate-800 text-sky-300 border border-sky-500/40 font-mono">Shafts</button>
+            <button data-layer="keys" class="layer-toggle px-2 py-1 rounded bg-slate-800 text-amber-300 border border-amber-500/40 font-mono">Keys (8×7)</button>
+            <button data-layer="flanges" class="layer-toggle px-2 py-1 rounded bg-slate-800 text-sky-300 border border-sky-500/40 font-mono">Hubs &amp; Flanges</button>
+            <button data-layer="bolts" class="layer-toggle px-2 py-1 rounded bg-slate-800 text-sky-300 border border-sky-500/40 font-mono">4× Bolts</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Design Parameters & Calculated Geometry Specification -->
+      <div class="xl:col-span-4 flex flex-col gap-5">
+
+        <!-- Interactive Load & Material Allowable Controls -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              1. Design Input Parameters
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">Live Sensitivity</span>
+          </div>
+
+          <!-- Torque Input -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="inputTorque" class="text-slate-300">Transmitted Torque (T)</label>
+              <span class="font-mono font-semibold text-sky-400"><span id="lblTorqueInput">81</span> N·m</span>
+            </div>
+            <input id="inputTorque" type="range" min="20" max="160" step="1" value="81" class="w-full" />
+          </div>
+
+          <!-- Allowable Stresses Grid -->
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+              <label for="allowShaft" class="block text-[10px] uppercase tracking-wider text-slate-400">Shaft τ_allow</label>
+              <div class="flex items-baseline gap-1 mt-1">
+                <input id="allowShaft" type="number" value="30" min="5" max="200" class="w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none border-b border-slate-700 focus:border-sky-400" />
+                <span class="text-[10px] font-mono text-slate-400">MPa</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+              <label for="allowBolt" class="block text-[10px] uppercase tracking-wider text-slate-400">Bolt τ_allow</label>
+              <div class="flex items-baseline gap-1 mt-1">
+                <input id="allowBolt" type="number" value="25" min="5" max="200" class="w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none border-b border-slate-700 focus:border-sky-400" />
+                <span class="text-[10px] font-mono text-slate-400">MPa</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+              <label for="allowCrush" class="block text-[10px] uppercase tracking-wider text-slate-400">Crush σ_c</label>
+              <div class="flex items-baseline gap-1 mt-1">
+                <input id="allowCrush" type="number" value="60" min="10" max="300" class="w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none border-b border-slate-700 focus:border-sky-400" />
+                <span class="text-[10px] font-mono text-slate-400">MPa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Calculated Design Dimensions Table -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 flex-1 flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-2.5">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              2. Calculated Design Dimensions
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">Hand Calc Spec</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                  <th class="py-1.5 font-medium">Parameter</th>
+                  <th class="py-1.5 font-medium">Symbol</th>
+                  <th class="py-1.5 font-medium text-right">Value</th>
+                  <th class="py-1.5 font-medium text-right">Relation</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 font-mono text-[12px] tabular-nums">
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Shaft Diameter</td>
+                  <td class="py-1.5 text-sky-400">D</td>
+                  <td class="py-1.5 text-right font-semibold text-white">28 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">Base</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Hub Length</td>
+                  <td class="py-1.5 text-sky-400">L</td>
+                  <td class="py-1.5 text-right font-semibold text-white">35 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">1.25 D</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Hub Diameter</td>
+                  <td class="py-1.5 text-sky-400">D1</td>
+                  <td class="py-1.5 text-right font-semibold text-white">56 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">2.0 D</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Bolt Pitch Circle Ø</td>
+                  <td class="py-1.5 text-sky-400">D2</td>
+                  <td class="py-1.5 text-right font-semibold text-white">84 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">3.0 D</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Protective Rim Ø</td>
+                  <td class="py-1.5 text-sky-400">D3</td>
+                  <td class="py-1.5 text-right font-semibold text-white">112 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">4.0 D</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Flange Thickness</td>
+                  <td class="py-1.5 text-sky-400">t</td>
+                  <td class="py-1.5 text-right font-semibold text-white">18.8 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">Total Flange</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Rim / Web Thickness</td>
+                  <td class="py-1.5 text-sky-400">e</td>
+                  <td class="py-1.5 text-right font-semibold text-white">7.8 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">~0.28 D</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Key Cross-Section</td>
+                  <td class="py-1.5 text-sky-400">W × H</td>
+                  <td class="py-1.5 text-right font-semibold text-white">8 × 7 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">IS 2048</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Key Length</td>
+                  <td class="py-1.5 text-sky-400">l_k</td>
+                  <td class="py-1.5 text-right font-semibold text-white">35 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">= L</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 font-sans text-slate-200">Bolts (Count × Ø)</td>
+                  <td class="py-1.5 text-sky-400">n × d_b</td>
+                  <td class="py-1.5 text-right font-semibold text-white">4 × 7 mm</td>
+                  <td class="py-1.5 text-right text-slate-400">0.25 D</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ENGINEERING STRESS & FAILURE ANALYSIS SECTION (A, B, C, D, E) -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            4. Component-Level Structural Stress &amp; Failure Verification
+          </h2>
+          <p class="text-xs text-slate-400">Analytical mechanics verification across Shaft, Key, Bolts, and Flange under torsional load</p>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-mono">
+          <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Safe (FoS ≥ 1.25)</span>
+          <span class="flex items-center gap-1.5 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Caution (1.0 ≤ FoS &lt; 1.25)</span>
+          <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Failed (FoS &lt; 1.0)</span>
+        </div>
+      </div>
+
+      <!-- 4 Analytical Sub-Cards (A: Shaft, B: Key, C: Bolts, D: Flange) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+        <!-- A. Shaft Analysis -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">A. Shaft Analysis</span>
+              <span id="badge-shaft" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">SAFE</span>
+            </div>
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Min Required Ø (d_min):</span>
+                <span id="val-shaft-dmin" class="font-mono font-semibold text-slate-200 tabular-nums">23.96 mm</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Selected Shaft Ø (D):</span>
+                <span class="font-mono font-semibold text-white tabular-nums">28.00 mm</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Applied Shear (τ_shaft):</span>
+                <span id="val-shaft-stress" class="font-mono font-bold text-sky-300 tabular-nums">18.80 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Allowable Shear (τ_allow):</span>
+                <span id="val-shaft-allow" class="font-mono text-slate-300 tabular-nums">30.00 MPa</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Utilization: <strong id="val-shaft-util" class="text-white">62.7%</strong></span>
+              <span class="text-slate-400">FoS: <strong id="val-shaft-fos" class="text-emerald-400">1.60×</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-shaft" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 62.7%"></div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">τ = 16T / (π·D³)</div>
+          </div>
+        </div>
+
+        <!-- B. Key Analysis -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">B. Key Analysis (8×7×35)</span>
+              <span id="badge-key" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">SAFE</span>
+            </div>
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Tangential Force (F_k):</span>
+                <span id="val-key-force" class="font-mono font-semibold text-slate-200 tabular-nums">5,785.7 N</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Key Shear Stress (τ_k):</span>
+                <span id="val-key-shear" class="font-mono font-bold text-sky-300 tabular-nums">20.66 / 30 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Key Crushing (σ_c,k):</span>
+                <span id="val-key-crush" class="font-mono font-bold text-amber-300 tabular-nums">47.23 / 60 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Shear FoS / Crush FoS:</span>
+                <span id="val-key-fos-pair" class="font-mono font-semibold text-emerald-400 tabular-nums">1.45× / 1.27×</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Peak Util (Crush): <strong id="val-key-util" class="text-white">78.7%</strong></span>
+              <span class="text-slate-400">Min FoS: <strong id="val-key-fos" class="text-emerald-400">1.27×</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-key" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 78.7%"></div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">τ_k = F/(W·L), σ_c = 2F/(H·L)</div>
+          </div>
+        </div>
+
+        <!-- C. Bolt Analysis -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">C. Bolt Analysis (4 × M7)</span>
+              <span id="badge-bolt" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">SAFE</span>
+            </div>
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Load / Bolt (4 equal):</span>
+                <span id="val-bolt-force" class="font-mono font-semibold text-slate-200 tabular-nums">482.14 N/bolt</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Bolt Shear (τ_b):</span>
+                <span id="val-bolt-shear" class="font-mono font-bold text-sky-300 tabular-nums">12.53 / 25 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Bearing (e=7.8 / t=18.8):</span>
+                <span id="val-bolt-crush" class="font-mono font-bold text-cyan-300 tabular-nums">8.83 / 3.66 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Shear FoS / Crush FoS:</span>
+                <span id="val-bolt-fos-pair" class="font-mono font-semibold text-emerald-400 tabular-nums">2.00× / 6.79×</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Shear Util: <strong id="val-bolt-util" class="text-white">50.1%</strong></span>
+              <span class="text-slate-400">Min FoS: <strong id="val-bolt-fos" class="text-emerald-400">2.00×</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-bolt" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 50.1%"></div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">F_b = 2T/(n·D2), τ_b = 4F_b/(π·d_b²)</div>
+          </div>
+        </div>
+
+        <!-- D. Flange Analysis -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">D. Flange Analysis</span>
+              <span id="badge-flange" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">SAFE</span>
+            </div>
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Hub Junction Force:</span>
+                <span id="val-flange-force" class="font-mono font-semibold text-slate-200 tabular-nums">2,892.9 N</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Flange Shear (t=18.8mm):</span>
+                <span id="val-flange-shear" class="font-mono font-bold text-sky-300 tabular-nums">0.87 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Web Shear (e=7.8mm):</span>
+                <span id="val-flange-web" class="font-mono text-slate-300 tabular-nums">2.11 MPa</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Allowable Shear:</span>
+                <span id="val-flange-allow" class="font-mono text-slate-300 tabular-nums">30.00 MPa</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Safety Margin: <strong id="val-flange-margin" class="text-emerald-400">97.1%</strong></span>
+              <span class="text-slate-400">FoS: <strong id="val-flange-fos" class="text-emerald-400">34.3×</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-flange" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 3%"></div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">τ_f = 2T / (π·D1²·t) at D1=56mm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E. Overall Failure Assessment Matrix & Stress Utilization Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 6-Mode Failure Assessment Table -->
+        <div class="lg:col-span-7 bg-[#111827] border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+            <h3 class="text-sm font-semibold text-white">E. Overall Failure Mode Assessment Matrix</h3>
+            <span id="overallDesignVerdict" class="px-2.5 py-0.5 text-[11px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ALL 6 MODES VERIFIED SAFE
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                  <th class="py-2 font-medium">Failure Mode</th>
+                  <th class="py-2 font-medium text-right">Calculated</th>
+                  <th class="py-2 font-medium text-right">Allowable</th>
+                  <th class="py-2 font-medium text-right">Utilization</th>
+                  <th class="py-2 font-medium text-right">FoS</th>
+                  <th class="py-2 font-medium text-center">Condition</th>
+                </tr>
+              </thead>
+              <tbody id="failureMatrixBody" class="divide-y divide-slate-800/70 font-mono text-[12px] tabular-nums">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stress vs Allowable Bar Chart (SVG) -->
+        <div class="lg:col-span-5 bg-[#111827] border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-2">
+            <h3 class="text-sm font-semibold text-white">Stress Utilization (% of Allowable Limit)</h3>
+            <span class="text-[11px] font-mono text-slate-400">100% = Yield/Limit</span>
+          </div>
+          <div id="stressChartContainer" class="w-full flex-1 flex items-center justify-center min-h-[220px]">
+            <!-- Dynamic SVG Chart -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROTOTYPE DIMENSIONAL COMPARISON & METROLOGY CHARTS -->
+    <section class="bg-[#111827] border border-slate-800 rounded-xl p-4 lg:p-5 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+            5. 3D-Printed Prototype Dimensional Comparison &amp; Error Analysis
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Metrology comparison between theoretical calculated geometry and physical FDM 3D-printed prototype:
+            <code class="text-sky-300 font-mono">Percentage Error = (|Calculated − Prototype| / Calculated) × 100</code>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+            All 8 Dimensions Plotted (Max Error: 9.89%)
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Left 6 Cols: Dimensional Comparison Table -->
+        <div class="xl:col-span-6 overflow-x-auto flex flex-col justify-between">
+          <div>
+            <!-- Overall Error Summary Strip (4 Metrology KPIs) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3.5">
+              <div class="bg-slate-900/90 border border-sky-500/35 rounded-lg p-2.5">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Overall Mean Error</div>
+                <div id="overallMeanPct" class="text-base font-bold font-mono text-sky-400 tabular-nums mt-0.5">2.00%</div>
+                <div id="overallAggPct" class="text-[10px] font-mono text-slate-400">Agg: 1.63% (ΣΔ/ΣCalc)</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Mean Abs Error</div>
+                <div id="overallMae" class="text-base font-bold font-mono text-emerald-400 tabular-nums mt-0.5">0.69 mm</div>
+                <div class="text-[10px] font-mono text-slate-400">Across n = 8 dims</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Cumulative |Δ|</div>
+                <div id="overallTotalAbs" class="text-base font-bold font-mono text-white tabular-nums mt-0.5">5.52 mm</div>
+                <div id="overallTotalCalc" class="text-[10px] font-mono text-slate-400">Sum Calc: 338.80 mm</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Peak Deviation</div>
+                <div id="overallMaxErr" class="text-base font-bold font-mono text-amber-400 tabular-nums mt-0.5">9.89%</div>
+                <div id="overallMaxParam" class="text-[10px] font-mono text-slate-400">Param L (+3.46 mm)</div>
+              </div>
+            </div>
+
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/60 text-[11px] uppercase text-slate-400">
+                  <th class="py-2.5 px-2.5 font-semibold">Param</th>
+                  <th class="py-2.5 px-2 font-semibold">Description</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Calculated</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">3D Printed</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Abs Error</th>
+                  <th class="py-2.5 px-2.5 font-semibold text-right">% Error</th>
+                </tr>
+              </thead>
+              <tbody id="prototypeTableBody" class="divide-y divide-slate-800/70 font-mono text-[12px] tabular-nums">
+                <!-- Populated via JS -->
+              </tbody>
+              <tfoot id="prototypeTableFoot" class="border-t-2 border-sky-500/40 bg-sky-500/10 font-mono text-[12px] tabular-nums">
+                <!-- Overall Error Summary Row Populated via JS -->
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Engineering Metrology Note -->
+          <div class="mt-3 p-3 rounded-lg bg-sky-500/10 border border-sky-500/25 text-xs text-sky-200/90 leading-relaxed">
+            <strong class="font-semibold text-sky-300">Overall Prototype Assessment (Mean Error: 2.00% | Aggregate: 1.63%):</strong>
+            Seven of eight critical features fall within <code class="font-mono">0.00%–2.56%</code> error (<code class="font-mono">W, H, D2</code> at <code class="font-mono">0.00%</code>; <code class="font-mono">e = 8.00 mm</code> vs. <code class="font-mono">7.80 mm</code> at <code class="font-mono">2.56%</code>). Only hub length <code class="font-mono">L</code> (<code class="font-mono">38.46 mm</code> vs. <code class="font-mono">35.00 mm</code>, <code class="font-mono">9.89%</code>) exhibits higher Z-axis print allowance.
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Interactive Dual Metrology Charts -->
+        <div class="xl:col-span-6 flex flex-col gap-4">
+          <!-- Chart 1: Calculated vs 3D Printed Grouped Bar Chart -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Calculated vs. 3D-Printed Dimensions (mm)</h3>
+              <div class="flex items-center gap-3 text-[11px] font-mono">
+                <span class="flex items-center gap-1 text-sky-400"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>Calculated</span>
+                <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>3D Printed</span>
+              </div>
+            </div>
+            <div id="dimComparisonChart" class="w-full h-[210px]"></div>
+          </div>
+
+          <!-- Chart 2: Percentage Error Deviation Chart -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Percentage Error Profile (%)</h3>
+              <span id="chartMeanErrBadge" class="text-[11px] font-mono text-sky-400">Overall Mean Error: 2.00%</span>
+            </div>
+            <div id="errorPercentChart" class="w-full h-[175px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-[#0b0f17] py-4 px-6 text-xs text-slate-500">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>Protected-Type Rigid Flanged Coupling CAE Dashboard • Design Torque: 81 N·m</div>
+      <div class="font-mono text-[11px]">Units: SI (mm, N, MPa, N·m) • Standard: IS 2048 / Shigley Rigid Coupling Design</div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION LOGIC & THREE.JS 3D CAD ENGINE -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ENGINEERING DATA & CONSTANTS
+      // =========================================================================
+      const BASELINE = {
+        torqueNm: 81,          // N·m
+        allowShaftShear: 30,   // MPa
+        allowBoltShear: 25,    // MPa
+        allowCrushing: 60,     // MPa
+        D: 28,                 // Shaft diameter (mm)
+        L: 35,                 // Hub length (mm)
+        D1: 56,                // Hub outer diameter (mm)
+        D2: 84,                // Bolt pitch circle diameter (mm)
+        D3: 112,               // Protective rim outer diameter (mm)
+        t: 18.8,               // Total flange thickness (mm)
+        e: 7.8,                // Protective rim / flange web thickness (mm)
+        W: 8,                  // Key width (mm)
+        H: 7,                  // Key height (mm)
+        lk: 35,                // Key length (mm)
+        nBolts: 4,             // Number of bolts
+        dBolt: 7               // Bolt nominal diameter (mm)
+      };
+
+      const PROTOTYPE_DATA = [
+        { param: 'D',  name: 'Shaft Bore / Shaft Ø',     calc: 28.00,  proto: 27.50,  unit: 'mm' },
+        { param: 'e',  name: 'Rim / Web Thickness',      calc: 7.80,   proto: 8.00,   unit: 'mm' },
+        { param: 'D1', name: 'Hub Outer Diameter',       calc: 56.00,  proto: 55.40,  unit: 'mm' },
+        { param: 'D2', name: 'Bolt Pitch Circle Ø',      calc: 84.00,  proto: 84.00,  unit: 'mm' },
+        { param: 'D3', name: 'Protective Rim Outer Ø',   calc: 112.00, proto: 111.24, unit: 'mm' },
+        { param: 'L',  name: 'Hub Axial Length',         calc: 35.00,  proto: 38.46,  unit: 'mm' },
+        { param: 'W',  name: 'Keyway Width',             calc: 8.00,   proto: 8.00,   unit: 'mm' },
+        { param: 'H',  name: 'Keyway Depth / Height',    calc: 7.00,   proto: 7.00,   unit: 'mm' }
+      ];
+
+      let state = {
+        torqueNm: BASELINE.torqueNm,
+        allowShaftShear: BASELINE.allowShaftShear,
+        allowBoltShear: BASELINE.allowBoltShear,
+        allowCrushing: BASELINE.allowCrushing,
+        explode: 0,
+        halfSection: false,
+        showDims: true,
+        layers: {
+          shafts: true,
+          keys: true,
+          flanges: true,
+          bolts: true
+        }
+      };
+
+      // =========================================================================
+      // 2. ANALYTICAL MECHANICS ENGINE
+      // =========================================================================
+      function computeCouplingAnalysis() {
+        const T_Nmm = state.torqueNm * 1000; // N·mm
+        const { D, L, D1, D2, t, e, W, H, lk, nBolts, dBolt } = BASELINE;
+
+        // A. Shaft Torsional Shear Analysis
+        const dMin = Math.cbrt((16 * T_Nmm) / (Math.PI * state.allowShaftShear));
+        const tauShaft = (16 * T_Nmm) / (Math.PI * Math.pow(D, 3));
+        const fosShaft = state.allowShaftShear / tauShaft;
+        const utilShaft = (tauShaft / state.allowShaftShear) * 100;
+
+        // B. Key Shear & Crushing Analysis
+        const F_key = (2 * T_Nmm) / D;
+        const tauKey = F_key / (W * lk);
+        const fosKeyShear = state.allowShaftShear / tauKey;
+        const utilKeyShear = (tauKey / state.allowShaftShear) * 100;
+
+        const sigmaKeyCrush = F_key / ((H / 2) * lk);
+        const fosKeyCrush = state.allowCrushing / sigmaKeyCrush;
+        const utilKeyCrush = (sigmaKeyCrush / state.allowCrushing) * 100;
+
+        // C. Bolt Shear & Bearing/Crushing Analysis
+        const F_boltTotal = (2 * T_Nmm) / D2;
+        const F_perBolt = F_boltTotal / nBolts;
+        const A_bolt = (Math.PI / 4) * Math.pow(dBolt, 2);
+        const tauBolt = F_perBolt / A_bolt;
+        const fosBoltShear = state.allowBoltShear / tauBolt;
+        const utilBoltShear = (tauBolt / state.allowBoltShear) * 100;
+
+        // Bearing stress evaluated on conservative web thickness e = 7.8 mm and full flange t = 18.8 mm
+        const sigmaBoltCrushWeb = F_perBolt / (dBolt * e);
+        const sigmaBoltCrushFull = F_perBolt / (dBolt * t);
+        const fosBoltCrush = state.allowCrushing / sigmaBoltCrushWeb;
+        const utilBoltCrush = (sigmaBoltCrushWeb / state.allowCrushing) * 100;
+
+        // D. Flange Shear Analysis at Hub-Flange Junction (D1 = 56 mm)
+        // Standard formula: T = (pi * D1^2 / 2) * t * tau_flange => tau_flange = 2T / (pi * D1^2 * t)
+        const F_flange = (2 * T_Nmm) / D1;
+        const tauFlangeFull = F_flange / (Math.PI * D1 * t);
+        const tauFlangeWeb = F_flange / (Math.PI * D1 * e);
+        const fosFlange = state.allowShaftShear / tauFlangeFull;
+        const utilFlange = (tauFlangeFull / state.allowShaftShear) * 100;
+        const marginFlange = Math.max(0, (1 - tauFlangeFull / state.allowShaftShear) * 100);
+
+        const modes = [
+          {
+            id: 'shaft-shear',
+            name: 'Shaft Torsional Failure',
+            calc: tauShaft,
+            allow: state.allowShaftShear,
+            util: utilShaft,
+            fos: fosShaft
+          },
+          {
+            id: 'key-shear',
+            name: 'Key Shear Failure',
+            calc: tauKey,
+            allow: state.allowShaftShear,
+            util: utilKeyShear,
+            fos: fosKeyShear
+          },
+          {
+            id: 'key-crush',
+            name: 'Key Crushing Failure',
+            calc: sigmaKeyCrush,
+            allow: state.allowCrushing,
+            util: utilKeyCrush,
+            fos: fosKeyCrush
+          },
+          {
+            id: 'bolt-shear',
+            name: 'Bolt Shear Failure',
+            calc: tauBolt,
+            allow: state.allowBoltShear,
+            util: utilBoltShear,
+            fos: fosBoltShear
+          },
+          {
+            id: 'bolt-bearing',
+            name: 'Bolt Bearing Failure (e=7.8mm)',
+            calc: sigmaBoltCrushWeb,
+            allow: state.allowCrushing,
+            util: utilBoltCrush,
+            fos: fosBoltCrush
+          },
+          {
+            id: 'flange-shear',
+            name: 'Flange Shear Failure (t=18.8mm)',
+            calc: tauFlangeFull,
+            allow: state.allowShaftShear,
+            util: utilFlange,
+            fos: fosFlange
+          }
+        ];
+
+        // Find max stress and min FoS
+        let maxStressMode = modes[0];
+        let minFosMode = modes[0];
+        modes.forEach(m => {
+          if (m.calc > maxStressMode.calc) maxStressMode = m;
+          if (m.fos < minFosMode.fos) minFosMode = m;
+        });
+
+        return {
+          T_Nmm, dMin, tauShaft, fosShaft, utilShaft,
+          F_key, tauKey, fosKeyShear, utilKeyShear,
+          sigmaKeyCrush, fosKeyCrush, utilKeyCrush,
+          F_perBolt, tauBolt, fosBoltShear, utilBoltShear,
+          sigmaBoltCrushWeb, sigmaBoltCrushFull, fosBoltCrush, utilBoltCrush,
+          F_flange, tauFlangeFull, tauFlangeWeb, fosFlange, utilFlange, marginFlange,
+          modes, maxStressMode, minFosMode
+        };
+      }
+
+      function getStatusMeta(fos) {
+        if (fos < 1.0) {
+          return {
+            label: 'FAILED',
+            badgeClass: 'bg-rose-500/15 text-rose-400 border border-rose-500/30',
+            barClass: 'bg-rose-500',
+            textClass: 'text-rose-400',
+            hex: '#f43f5e'
+          };
+        } else if (fos < 1.25) {
+          return {
+            label: 'CAUTION',
+            badgeClass: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+            barClass: 'bg-amber-400',
+            textClass: 'text-amber-400',
+            hex: '#fbbf24'
+          };
+        }
+        return {
+          label: 'SAFE',
+          badgeClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+          barClass: 'bg-emerald-400',
+          textClass: 'text-emerald-400',
+          hex: '#34d399'
+        };
+      }
+
+      // =========================================================================
+      // 3. UI & DASHBOARD UPDATER
+      // =========================================================================
+      function updateEngineeringDashboard() {
+        const res = computeCouplingAnalysis();
+
+        // Update KPI Cards
+        document.getElementById('kpiTorque').textContent = `${state.torqueNm.toFixed(1)} N·m`;
+        document.getElementById('kpiTorqueSub').textContent = `${res.T_Nmm.toLocaleString()} N·mm design load`;
+
+        document.getElementById('kpiShaftDia').textContent = `${BASELINE.D.toFixed(1)} mm`;
+        document.getElementById('kpiShaftSub').textContent = `Min theoretical: ${res.dMin.toFixed(2)} mm`;
+
+        document.getElementById('kpiBolts').textContent = `${BASELINE.nBolts} × M${BASELINE.dBolt}`;
+        document.getElementById('kpiBoltsSub').textContent = `PCD D2 = ${BASELINE.D2} mm (${res.F_perBolt.toFixed(1)} N/bolt)`;
+
+        document.getElementById('kpiMaxStress').textContent = `${res.maxStressMode.calc.toFixed(2)} MPa`;
+        document.getElementById('kpiMaxStressSub').textContent = `${res.maxStressMode.name.replace(' Failure', '')} (Allow: ${res.maxStressMode.allow} MPa)`;
+
+        const minMeta = getStatusMeta(res.minFosMode.fos);
+        const kpiMinFos = document.getElementById('kpiMinFos');
+        kpiMinFos.textContent = `${res.minFosMode.fos.toFixed(2)}×`;
+        kpiMinFos.className = `text-2xl font-bold font-mono tabular-nums ${minMeta.textClass}`;
+        document.getElementById('kpiMinFosSub').textContent = `Governing: ${res.minFosMode.name.replace(' Failure', '').replace(' (e=7.8mm)', '')}`;
+
+        const kpiFosBadge = document.getElementById('kpiFosBadge');
+        kpiFosBadge.textContent = minMeta.label;
+        kpiFosBadge.className = `px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded ${minMeta.badgeClass}`;
+
+        // Update Section A: Shaft
+        const shaftMeta = getStatusMeta(res.fosShaft);
+        document.getElementById('badge-shaft').textContent = shaftMeta.label;
+        document.getElementById('badge-shaft').className = `px-2 py-0.5 text-[10px] font-mono font-bold rounded ${shaftMeta.badgeClass}`;
+        document.getElementById('val-shaft-dmin').textContent = `${res.dMin.toFixed(2)} mm`;
+        document.getElementById('val-shaft-stress').textContent = `${res.tauShaft.toFixed(2)} MPa`;
+        document.getElementById('val-shaft-allow').textContent = `${state.allowShaftShear.toFixed(2)} MPa`;
+        document.getElementById('val-shaft-util').textContent = `${res.utilShaft.toFixed(1)}%`;
+        document.getElementById('val-shaft-fos').textContent = `${res.fosShaft.toFixed(2)}×`;
+        document.getElementById('val-shaft-fos').className = shaftMeta.textClass;
+        const barShaft = document.getElementById('bar-shaft');
+        barShaft.style.width = `${Math.min(100, res.utilShaft)}%`;
+        barShaft.className = `h-full rounded-full transition-all duration-300 ${shaftMeta.barClass}`;
+
+        // Update Section B: Key
+        const minKeyFos = Math.min(res.fosKeyShear, res.fosKeyCrush);
+        const maxKeyUtil = Math.max(res.utilKeyShear, res.utilKeyCrush);
+        const keyMeta = getStatusMeta(minKeyFos);
+        document.getElementById('badge-key').textContent = keyMeta.label;
+        document.getElementById('badge-key').className = `px-2 py-0.5 text-[10px] font-mono font-bold rounded ${keyMeta.badgeClass}`;
+        document.getElementById('val-key-force').textContent = `${res.F_key.toFixed(1)} N`;
+        document.getElementById('val-key-shear').textContent = `${res.tauKey.toFixed(2)} / ${state.allowShaftShear} MPa`;
+        document.getElementById('val-key-crush').textContent = `${res.sigmaKeyCrush.toFixed(2)} / ${state.allowCrushing} MPa`;
+        document.getElementById('val-key-fos-pair').textContent = `${res.fosKeyShear.toFixed(2)}× / ${res.fosKeyCrush.toFixed(2)}×`;
+        document.getElementById('val-key-util').textContent = `${maxKeyUtil.toFixed(1)}%`;
+        document.getElementById('val-key-fos').textContent = `${minKeyFos.toFixed(2)}×`;
+        document.getElementById('val-key-fos').className = keyMeta.textClass;
+        const barKey = document.getElementById('bar-key');
+        barKey.style.width = `${Math.min(100, maxKeyUtil)}%`;
+        barKey.className = `h-full rounded-full transition-all duration-300 ${keyMeta.barClass}`;
+
+        // Update Section C: Bolts
+        const minBoltFos = Math.min(res.fosBoltShear, res.fosBoltCrush);
+        const maxBoltUtil = Math.max(res.utilBoltShear, res.utilBoltCrush);
+        const boltMeta = getStatusMeta(minBoltFos);
+        document.getElementById('badge-bolt').textContent = boltMeta.label;
+        document.getElementById('badge-bolt').className = `px-2 py-0.5 text-[10px] font-mono font-bold rounded ${boltMeta.badgeClass}`;
+        document.getElementById('val-bolt-force').textContent = `${res.F_perBolt.toFixed(2)} N/bolt`;
+        document.getElementById('val-bolt-shear').textContent = `${res.tauBolt.toFixed(2)} / ${state.allowBoltShear} MPa`;
+        document.getElementById('val-bolt-crush').textContent = `${res.sigmaBoltCrushWeb.toFixed(2)} / ${res.sigmaBoltCrushFull.toFixed(2)} MPa`;
+        document.getElementById('val-bolt-fos-pair').textContent = `${res.fosBoltShear.toFixed(2)}× / ${res.fosBoltCrush.toFixed(2)}×`;
+        document.getElementById('val-bolt-util').textContent = `${maxBoltUtil.toFixed(1)}%`;
+        document.getElementById('val-bolt-fos').textContent = `${minBoltFos.toFixed(2)}×`;
+        document.getElementById('val-bolt-fos').className = boltMeta.textClass;
+        const barBolt = document.getElementById('bar-bolt');
+        barBolt.style.width = `${Math.min(100, maxBoltUtil)}%`;
+        barBolt.className = `h-full rounded-full transition-all duration-300 ${boltMeta.barClass}`;
+
+        // Update Section D: Flange
+        const flangeMeta = getStatusMeta(res.fosFlange);
+        document.getElementById('badge-flange').textContent = flangeMeta.label;
+        document.getElementById('badge-flange').className = `px-2 py-0.5 text-[10px] font-mono font-bold rounded ${flangeMeta.badgeClass}`;
+        document.getElementById('val-flange-force').textContent = `${res.F_flange.toFixed(1)} N`;
+        document.getElementById('val-flange-shear').textContent = `${res.tauFlangeFull.toFixed(2)} MPa`;
+        document.getElementById('val-flange-web').textContent = `${res.tauFlangeWeb.toFixed(2)} MPa`;
+        document.getElementById('val-flange-allow').textContent = `${state.allowShaftShear.toFixed(2)} MPa`;
+        document.getElementById('val-flange-margin').textContent = `${res.marginFlange.toFixed(1)}%`;
+        document.getElementById('val-flange-fos').textContent = `${res.fosFlange.toFixed(1)}×`;
+        document.getElementById('val-flange-fos').className = flangeMeta.textClass;
+        const barFlange = document.getElementById('bar-flange');
+        barFlange.style.width = `${Math.max(3, Math.min(100, res.utilFlange))}%`;
+        barFlange.className = `h-full rounded-full transition-all duration-300 ${flangeMeta.barClass}`;
+
+        // Update Section E: Overall Failure Matrix Table
+        const tbody = document.getElementById('failureMatrixBody');
+        tbody.innerHTML = '';
+        let anyFailed = false;
+        let anyCaution = false;
+
+        res.modes.forEach(m => {
+          const meta = getStatusMeta(m.fos);
+          if (m.fos < 1.0) anyFailed = true;
+          else if (m.fos < 1.25) anyCaution = true;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/40 transition';
+          tr.innerHTML = `
+            <td class="py-2 font-sans text-slate-200 font-medium">${m.name}</td>
+            <td class="py-2 text-right font-semibold text-white">${m.calc.toFixed(2)} MPa</td>
+            <td class="py-2 text-right text-slate-400">${m.allow.toFixed(1)} MPa</td>
+            <td class="py-2 text-right ${meta.textClass}">${m.util.toFixed(1)}%</td>
+            <td class="py-2 text-right font-bold ${meta.textClass}">${m.fos.toFixed(2)}×</td>
+            <td class="py-2 text-center">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded ${meta.badgeClass}">${meta.label}</span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const verdictEl = document.getElementById('overallDesignVerdict');
+        if (anyFailed) {
+          verdictEl.textContent = 'CRITICAL: FAILURE DETECTED';
+          verdictEl.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold rounded bg-rose-500/15 text-rose-400 border border-rose-500/30';
+        } else if (anyCaution) {
+          verdictEl.textContent = 'CAUTION: LOW SAFETY MARGIN';
+          verdictEl.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30';
+        } else {
+          verdictEl.textContent = 'ALL 6 MODES VERIFIED SAFE';
+          verdictEl.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+
+        renderStressUtilizationChart(res.modes);
+      }
+
+      // =========================================================================
+      // 4. DATA VISUALIZATION CHARTS (CRISP RESPONSIVE SVG)
+      // =========================================================================
+      function renderStressUtilizationChart(modes) {
+        const container = document.getElementById('stressChartContainer');
+        const width = 460;
+        const height = 225;
+        const padLeft = 135;
+        const padRight = 52;
+        const padTop = 14;
+        const padBottom = 26;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const maxScale = Math.max(110, ...modes.map(m => Math.ceil(m.util / 10) * 10 + 10));
+        const rowH = plotH / modes.length;
+
+        const shortNames = [
+          'Shaft Shear',
+          'Key Shear',
+          'Key Crushing',
+          'Bolt Shear',
+          'Bolt Bearing',
+          'Flange Shear'
+        ];
+
+        let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">`;
+
+        // Grid lines
+        [0, 25, 50, 75, 100].forEach(tick => {
+          if (tick <= maxScale) {
+            const x = padLeft + (tick / maxScale) * plotW;
+            const isLimit = tick === 100;
+            svg += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${padTop + plotH}" stroke="${isLimit ? '#f43f5e' : '#1e293b'}" stroke-width="${isLimit ? '1.5' : '1'}" ${isLimit ? 'stroke-dasharray="4 3"' : ''} />`;
+            svg += `<text x="${x}" y="${padTop + plotH + 15}" fill="${isLimit ? '#fb7185' : '#64748b'}" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">${tick}%</text>`;
+          }
+        });
+
+        // Bars
+        modes.forEach((m, i) => {
+          const y = padTop + i * rowH + rowH * 0.2;
+          const barH = rowH * 0.6;
+          const barW = Math.max(3, (m.util / maxScale) * plotW);
+          const meta = getStatusMeta(m.fos);
+
+          svg += `<text x="${padLeft - 8}" y="${y + barH / 2 + 3.5}" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11" text-anchor="end">${shortNames[i]}</text>`;
+          svg += `<rect x="${padLeft}" y="${y}" width="${plotW}" height="${barH}" rx="4" fill="#0f172a" />`;
+          svg += `<rect x="${padLeft}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${meta.hex}" fill-opacity="0.88" />`;
+          svg += `<text x="${padLeft + barW + 6}" y="${y + barH / 2 + 3.5}" fill="${meta.hex}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">${m.util.toFixed(1)}%</text>`;
+        });
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+      }
+
+      function renderPrototypeComparisonSection() {
+        const tbody = document.getElementById('prototypeTableBody');
+        const tfoot = document.getElementById('prototypeTableFoot');
+        tbody.innerHTML = '';
+
+        const processed = PROTOTYPE_DATA.map(item => {
+          const absError = Math.abs(item.calc - item.proto);
+          const pctError = (absError / item.calc) * 100;
+          return { ...item, absError, pctError };
+        });
+
+        // Compute Overall Error Metrics across all 8 dimensions
+        const nDims = processed.length;
+        const totalCalc = processed.reduce((acc, r) => acc + r.calc, 0);
+        const totalProto = processed.reduce((acc, r) => acc + r.proto, 0);
+        const totalAbsError = processed.reduce((acc, r) => acc + r.absError, 0);
+        const sumPctError = processed.reduce((acc, r) => acc + r.pctError, 0);
+
+        const meanAbsError = totalAbsError / nDims;
+        const overallMeanPctError = sumPctError / nDims;
+        const aggregatePctError = (totalAbsError / totalCalc) * 100;
+        const maxRow = processed.reduce((max, r) => (r.pctError > max.pctError ? r : max), processed[0]);
+
+        // Update Overall Error KPI Mini-Cards
+        document.getElementById('overallMeanPct').textContent = `${overallMeanPctError.toFixed(2)}%`;
+        document.getElementById('overallAggPct').textContent = `Agg: ${aggregatePctError.toFixed(2)}% (ΣΔ/ΣCalc)`;
+        document.getElementById('overallMae').textContent = `${meanAbsError.toFixed(2)} mm`;
+        document.getElementById('overallTotalAbs').textContent = `${totalAbsError.toFixed(2)} mm`;
+        document.getElementById('overallTotalCalc').textContent = `Sum Calc: ${totalCalc.toFixed(2)} mm`;
+        document.getElementById('overallMaxErr').textContent = `${maxRow.pctError.toFixed(2)}%`;
+        document.getElementById('overallMaxParam').textContent = `Param ${maxRow.param} (Δ ${maxRow.absError.toFixed(2)} mm)`;
+        document.getElementById('chartMeanErrBadge').textContent = `Overall Mean Error: ${overallMeanPctError.toFixed(2)}%`;
+
+        processed.forEach(row => {
+          let errColor = 'text-emerald-400';
+          if (row.pctError > 5) errColor = 'text-amber-400 font-bold';
+          else if (row.pctError > 2) errColor = 'text-amber-300 font-semibold';
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/40 transition';
+          tr.innerHTML = `
+            <td class="py-2 px-2.5 font-bold text-sky-400">${row.param}</td>
+            <td class="py-2 px-2 font-sans text-slate-300">${row.name}</td>
+            <td class="py-2 px-2 text-right text-slate-200">${row.calc.toFixed(2)} ${row.unit}</td>
+            <td class="py-2 px-2 text-right text-white font-semibold">${row.proto.toFixed(2)} ${row.unit}</td>
+            <td class="py-2 px-2 text-right text-slate-300">${row.absError.toFixed(2)} ${row.unit}</td>
+            <td class="py-2 px-2.5 text-right ${errColor}">${row.pctError.toFixed(2)}%</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Render Highlighted OVERALL / MEAN Summary Footer Row
+        tfoot.innerHTML = `
+          <tr class="font-bold text-white">
+            <td class="py-2.5 px-2.5 text-sky-300 uppercase">OVERALL</td>
+            <td class="py-2.5 px-2 font-sans text-sky-200">Total / Mean Error (n = ${nDims})</td>
+            <td class="py-2.5 px-2 text-right text-slate-200">${totalCalc.toFixed(2)} mm</td>
+            <td class="py-2.5 px-2 text-right text-white">${totalProto.toFixed(2)} mm</td>
+            <td class="py-2.5 px-2 text-right text-emerald-300" title="Total Cumulative Error: ${totalAbsError.toFixed(2)} mm | Mean MAE: ${meanAbsError.toFixed(2)} mm">
+              ${totalAbsError.toFixed(2)} mm <span class="block text-[10px] font-normal text-slate-300">(MAE: ${meanAbsError.toFixed(2)})</span>
+            </td>
+            <td class="py-2.5 px-2.5 text-right text-sky-300" title="Mean Percentage Error: ${overallMeanPctError.toFixed(2)}% | Aggregate Error: ${aggregatePctError.toFixed(2)}%">
+              ${overallMeanPctError.toFixed(2)}% <span class="block text-[10px] font-normal text-slate-300">(Agg: ${aggregatePctError.toFixed(2)}%)</span>
+            </td>
+          </tr>
+        `;
+
+        const chartItems = processed;
+
+        // 1. Grouped Bar Chart (Calculated vs 3D Printed)
+        const dimContainer = document.getElementById('dimComparisonChart');
+        const w1 = 560, h1 = 205;
+        const pL1 = 42, pR1 = 16, pT1 = 16, pB1 = 28;
+        const plotW1 = w1 - pL1 - pR1;
+        const plotH1 = h1 - pT1 - pB1;
+        const maxVal1 = Math.max(...chartItems.flatMap(d => [d.calc, d.proto])) * 1.12;
+
+        let svg1 = `<svg viewBox="0 0 ${w1} ${h1}" class="w-full h-full">`;
+        [0, 0.25, 0.5, 0.75, 1].forEach(frac => {
+          const val = Math.round(maxVal1 * frac);
+          const y = pT1 + plotH1 - frac * plotH1;
+          svg1 += `<line x1="${pL1}" y1="${y}" x2="${pL1 + plotW1}" y2="${y}" stroke="#1e293b" stroke-width="1" />`;
+          svg1 += `<text x="${pL1 - 6}" y="${y + 3.5}" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">${val}</text>`;
+        });
+
+        const groupW = plotW1 / chartItems.length;
+        const barW = Math.min(22, groupW * 0.34);
+
+        chartItems.forEach((d, idx) => {
+          const cx = pL1 + idx * groupW + groupW / 2;
+          const hCalc = (d.calc / maxVal1) * plotH1;
+          const hProto = (d.proto / maxVal1) * plotH1;
+
+          svg1 += `<rect x="${cx - barW - 1.5}" y="${pT1 + plotH1 - hCalc}" width="${barW}" height="${hCalc}" rx="3" fill="#38bdf8" />`;
+          svg1 += `<rect x="${cx + 1.5}" y="${pT1 + plotH1 - hProto}" width="${barW}" height="${hProto}" rx="3" fill="#34d399" />`;
+          svg1 += `<text x="${cx}" y="${pT1 + plotH1 + 16}" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" text-anchor="middle">${d.param}</text>`;
+        });
+        svg1 += `</svg>`;
+        dimContainer.innerHTML = svg1;
+
+        // 2. Percentage Error Chart
+        const errContainer = document.getElementById('errorPercentChart');
+        const w2 = 560, h2 = 170;
+        const pL2 = 42, pR2 = 16, pT2 = 18, pB2 = 26;
+        const plotW2 = w2 - pL2 - pR2;
+        const plotH2 = h2 - pT2 - pB2;
+        const maxErr = Math.max(12, Math.max(...chartItems.map(d => d.pctError)) * 1.2);
+
+        let svg2 = `<svg viewBox="0 0 ${w2} ${h2}" class="w-full h-full">`;
+        [0, 0.5, 1].forEach(frac => {
+          const val = (maxErr * frac).toFixed(frac === 0 ? 0 : 1);
+          const y = pT2 + plotH2 - frac * plotH2;
+          svg2 += `<line x1="${pL2}" y1="${y}" x2="${pL2 + plotW2}" y2="${y}" stroke="#1e293b" stroke-width="1" />`;
+          svg2 += `<text x="${pL2 - 6}" y="${y + 3.5}" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">${val}%</text>`;
+        });
+
+        // Overall Mean Percentage Error Reference Line
+        if (overallMeanPctError <= maxErr) {
+          const yMean = pT2 + plotH2 - (overallMeanPctError / maxErr) * plotH2;
+          svg2 += `<line x1="${pL2}" y1="${yMean}" x2="${pL2 + plotW2}" y2="${yMean}" stroke="#38bdf8" stroke-width="1.25" stroke-dasharray="4 3" />`;
+          svg2 += `<text x="${pL2 + plotW2 - 4}" y="${yMean - 4}" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" text-anchor="end">Mean: ${overallMeanPctError.toFixed(2)}%</text>`;
+        }
+
+        const errGroupW = plotW2 / chartItems.length;
+        const errBarW = Math.min(30, errGroupW * 0.48);
+
+        chartItems.forEach((d, idx) => {
+          const cx = pL2 + idx * errGroupW + errGroupW / 2;
+          const hErr = Math.max(2, (d.pctError / maxErr) * plotH2);
+          const color = d.pctError > 5 ? '#fbbf24' : d.pctError > 2 ? '#facc15' : '#34d399';
+
+          svg2 += `<rect x="${cx - errBarW / 2}" y="${pT2 + plotH2 - hErr}" width="${errBarW}" height="${hErr}" rx="3" fill="${color}" />`;
+          svg2 += `<text x="${cx}" y="${pT2 + plotH2 - hErr - 5}" fill="${color}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">${d.pctError.toFixed(2)}%</text>`;
+          svg2 += `<text x="${cx}" y="${pT2 + plotH2 + 16}" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">${d.param}</text>`;
+        });
+        svg2 += `</svg>`;
+        errContainer.innerHTML = svg2;
+      }
+
+      // =========================================================================
+      // 5. INTERACTIVE 3D CAD VISUALIZATION (THREE.JS)
+      // =========================================================================
+      let scene, camera, renderer, couplingRoot;
+      let leftSubAssembly, rightSubAssembly;
+      let leftShaftMesh, rightShaftMesh, leftKeyMesh, rightKeyMesh, leftFlangeGroup, rightFlangeGroup, boltsGroup;
+      let clippingPlane;
+      let interactiveMeshes = [];
+      let selectedMesh = null;
+
+      // Orbit Camera State
+      const camSpherical = {
+        radius: 215,
+        theta: 0.68,
+        phi: 1.08,
+        target: new THREE.Vector3(0, 0, 0)
+      };
+
+      const PART_METADATA = {
+        shaft: {
+          name: 'Connected Power Shaft (D = 28 mm)',
+          status: 'SAFE • FoS 1.60×',
+          desc: 'Transmits 81 N·m torque into the coupling hub via a precision-milled rectangular keyway (8 mm wide × 3.5 mm deep).',
+          metrics: ['Diameter (D): 28.0 mm', 'Applied Shear: 18.80 MPa (Allow: 30 MPa)']
+        },
+        key: {
+          name: 'Rectangular Sunk Key (8 × 7 × 35 mm)',
+          status: 'SAFE • FoS 1.27×',
+          desc: 'Parallel sunk key seated half in shaft and half in hub keyway. Governs minimum assembly safety factor in crushing.',
+          metrics: ['Dimensions: W=8mm, H=7mm, L=35mm', 'Crushing: 47.23 MPa | Shear: 20.66 MPa']
+        },
+        hub: {
+          name: 'Coupling Hub (D1 = 56 mm, L = 35 mm)',
+          status: 'SAFE • FoS 34.3×',
+          desc: 'Cylindrical boss keyed onto shaft end with internal broached keyway, transferring torque radially into the flange web.',
+          metrics: ['Outer Ø (D1): 56 mm | Length (L): 35 mm', 'Bore Ø: 28 mm with 8×3.5 mm keyway']
+        },
+        flange: {
+          name: 'Mating Flange & Protective Rim (D3 = 112 mm)',
+          status: 'SAFE • FoS 34.3×',
+          desc: 'Protected-type flange features an annular outer shroud (D3 = 112 mm) that encloses bolt heads and nuts for operator safety.',
+          metrics: ['Rim Ø (D3): 112 mm | Flange (t): 18.8 mm', 'Web Thickness (e): 7.8 mm | Junction τ: 0.87 MPa']
+        },
+        bolts: {
+          name: 'Connecting Hex Bolts & Nuts (4 × M7)',
+          status: 'SAFE • FoS 2.00×',
+          desc: 'Four equally spaced M7 bolts arranged on Pitch Circle Diameter D2 = 84 mm, clamping mating flanges and carrying shear load.',
+          metrics: ['PCD (D2): 84 mm | Load: 482.14 N / bolt', 'Bolt Shear: 12.53 MPa (Allow: 25 MPa)']
+        }
+      };
+
+      function init3DScene() {
+        const wrapper = document.getElementById('canvasWrapper');
+        const canvas = document.getElementById('couplingCanvas');
+
+        if (!window.THREE) {
+          wrapper.innerHTML = `<div class="flex items-center justify-center h-full text-slate-400 text-sm">3D WebGL Engine unavailable offline. Please check network connection.</div>`;
+          return;
+        }
+
+        scene = new THREE.Scene();
+
+        const width = wrapper.clientWidth;
+        const height = wrapper.clientHeight;
+        camera = new THREE.PerspectiveCamera(38, width / height, 1, 1500);
+        updateCameraPosition();
+
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.localClippingEnabled = false;
+
+        clippingPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+
+        // Studio CAD Three-Point Lighting
+        const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.55);
+        scene.add(ambientLight);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+        dirLight1.position.set(120, 160, 140);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        dirLight2.position.set(-140, -90, -110);
+        scene.add(dirLight2);
+
+        const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.35);
+        rimLight.position.set(0, 140, -140);
+        scene.add(rimLight);
+
+        buildCouplingGeometry();
+        setup3DInteractions(wrapper, canvas);
+
+        window.addEventListener('resize', () => {
+          if (!wrapper || !renderer) return;
+          const w = wrapper.clientWidth;
+          const h = wrapper.clientHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        });
+
+        animate();
+      }
+
+      // Helper: Create LatheGeometry for Protected-Type Flange Half (oriented along X-axis)
+      function createProtectedFlangeHalfGeometry(sideSign) {
+        // Dimensions in mm:
+        // R_bore = D/2 = 14
+        // R_hub = D1/2 = 28
+        // R_pcd = D2/2 = 42
+        // R_rim = D3/2 = 56
+        // Total axial length of one half = L = 35 mm (mating face at x = 0)
+        // Flange thickness t = 18.8 mm, Web thickness e = 7.8 mm
+        const rBore = BASELINE.D / 2;     // 14
+        const rHub = BASELINE.D1 / 2;     // 28
+        const rRimInner = 49.5;           // Recessed pocket outer radius for bolt heads/nuts
+        const rRimOuter = BASELINE.D3 / 2;// 56
+        const L = BASELINE.L;             // 35
+        const t = BASELINE.t;             // 18.8
+        const e = BASELINE.e;             // 7.8
+
+        // Profile points (x_axial >= 0 from mating face, y_radial >= rBore)
+        const pts = [
+          new THREE.Vector2(rBore, 0),
+          new THREE.Vector2(rRimOuter, 0),
+          new THREE.Vector2(rRimOuter, t),
+          new THREE.Vector2(rRimInner, t),
+          new THREE.Vector2(rRimInner, e),
+          new THREE.Vector2(rHub, e),
+          new THREE.Vector2(rHub, L),
+          new THREE.Vector2(rBore, L),
+          new THREE.Vector2(rBore, 0)
+        ];
+
+        const geo = new THREE.LatheGeometry(pts, 64);
+        // LatheGeometry revolves around Y axis; rotate Z so axis aligns with X
+        geo.rotateZ(sideSign < 0 ? Math.PI / 2 : -Math.PI / 2);
+        return geo;
+      }
+
+      function buildCouplingGeometry() {
+        couplingRoot = new THREE.Group();
+        scene.add(couplingRoot);
+
+        // CAD PBR Materials
+        const matShaft = new THREE.MeshStandardMaterial({
+          color: 0x94a3b8,
+          metalness: 0.78,
+          roughness: 0.28,
+          clippingPlanes: [clippingPlane],
+          side: THREE.DoubleSide
+        });
+
+        const matFlangeLeft = new THREE.MeshStandardMaterial({
+          color: 0x3b82f6,
+          metalness: 0.45,
+          roughness: 0.35,
+          clippingPlanes: [clippingPlane],
+          side: THREE.DoubleSide
+        });
+
+        const matFlangeRight = new THREE.MeshStandardMaterial({
+          color: 0x0ea5e9,
+          metalness: 0.45,
+          roughness: 0.35,
+          clippingPlanes: [clippingPlane],
+          side: THREE.DoubleSide
+        });
+
+        const matKey = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          metalness: 0.65,
+          roughness: 0.25,
+          clippingPlanes: [clippingPlane]
+        });
+
+        const matBolt = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          metalness: 0.85,
+          roughness: 0.2,
+          clippingPlanes: [clippingPlane]
+        });
+
+        leftSubAssembly = new THREE.Group();
+        rightSubAssembly = new THREE.Group();
+        couplingRoot.add(leftSubAssembly, rightSubAssembly);
+
+        // 1. Connected Shafts (Left & Right, D = 28 mm, length = 75 mm each)
+        const shaftLen = 78;
+        const shaftGeo = new THREE.CylinderGeometry(BASELINE.D / 2, BASELINE.D / 2, shaftLen, 48);
+        shaftGeo.rotateZ(Math.PI / 2);
+
+        leftShaftMesh = new THREE.Mesh(shaftGeo, matShaft);
+        leftShaftMesh.position.x = -shaftLen / 2 - 1;
+        leftShaftMesh.userData = { partType: 'shaft', baseX: leftShaftMesh.position.x };
+        leftSubAssembly.add(leftShaftMesh);
+
+        rightShaftMesh = new THREE.Mesh(shaftGeo, matShaft.clone());
+        rightShaftMesh.position.x = shaftLen / 2 + 1;
+        rightShaftMesh.userData = { partType: 'shaft', baseX: rightShaftMesh.position.x };
+        rightSubAssembly.add(rightShaftMesh);
+
+        // 2. Rectangular Sunk Keys (8 x 7 x 35 mm seated at top of shaft D/2 = 14 mm)
+        const keyGeo = new THREE.BoxGeometry(BASELINE.lk, BASELINE.H, BASELINE.W);
+        leftKeyMesh = new THREE.Mesh(keyGeo, matKey);
+        leftKeyMesh.position.set(-BASELINE.L / 2 - 1, BASELINE.D / 2, 0);
+        leftKeyMesh.userData = { partType: 'key', baseX: leftKeyMesh.position.x, baseY: leftKeyMesh.position.y };
+        leftSubAssembly.add(leftKeyMesh);
+
+        rightKeyMesh = new THREE.Mesh(keyGeo, matKey.clone());
+        rightKeyMesh.position.set(BASELINE.L / 2 + 1, BASELINE.D / 2, 0);
+        rightKeyMesh.userData = { partType: 'key', baseX: rightKeyMesh.position.x, baseY: rightKeyMesh.position.y };
+        rightSubAssembly.add(rightKeyMesh);
+
+        // 3. Mating Protected Flanges & Hubs
+        leftFlangeGroup = new THREE.Group();
+        const leftFlangeMesh = new THREE.Mesh(createProtectedFlangeHalfGeometry(-1), matFlangeLeft);
+        leftFlangeMesh.userData = { partType: 'flange' };
+        leftFlangeGroup.add(leftFlangeMesh);
+        leftFlangeGroup.userData = { baseX: 0 };
+        leftSubAssembly.add(leftFlangeGroup);
+
+        rightFlangeGroup = new THREE.Group();
+        const rightFlangeMesh = new THREE.Mesh(createProtectedFlangeHalfGeometry(1), matFlangeRight);
+        rightFlangeMesh.userData = { partType: 'flange' };
+        rightFlangeGroup.add(rightFlangeMesh);
+        rightFlangeGroup.userData = { baseX: 0 };
+        rightSubAssembly.add(rightFlangeGroup);
+
+        // Add subtle wireframe edge rings for CAD clarity
+        const ringGeo = new THREE.EdgesGeometry(new THREE.CylinderGeometry(BASELINE.D3 / 2, BASELINE.D3 / 2, BASELINE.t * 2, 48).rotateZ(Math.PI / 2));
+        const ringLines = new THREE.LineSegments(ringGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22 }));
+        couplingRoot.add(ringLines);
+
+        // 4. Four Connecting Bolts & Hex Nuts on PCD D2 = 84 mm (Radius = 42 mm)
+        boltsGroup = new THREE.Group();
+        couplingRoot.add(boltsGroup);
+
+        const pcdRadius = BASELINE.D2 / 2; // 42 mm
+        const boltShaftLen = BASELINE.e * 2 + 14;
+        const boltBodyGeo = new THREE.CylinderGeometry(BASELINE.dBolt / 2, BASELINE.dBolt / 2, boltShaftLen, 20).rotateZ(Math.PI / 2);
+        const hexHeadGeo = new THREE.CylinderGeometry(BASELINE.dBolt * 0.85, BASELINE.dBolt * 0.85, 5, 6).rotateZ(Math.PI / 2);
+
+        for (let i = 0; i < BASELINE.nBolts; i++) {
+          const angle = (i * Math.PI) / 2 + Math.PI / 4; // 45, 135, 225, 315 deg
+          const y = Math.cos(angle) * pcdRadius;
+          const z = Math.sin(angle) * pcdRadius;
+
+          const singleBolt = new THREE.Group();
+          singleBolt.position.set(0, y, z);
+
+          const shank = new THREE.Mesh(boltBodyGeo, matBolt);
+          const head = new THREE.Mesh(hexHeadGeo, matBolt);
+          head.position.x = -BASELINE.e - 2.5;
+          const nut = new THREE.Mesh(hexHeadGeo, matBolt);
+          nut.position.x = BASELINE.e + 2.5;
+
+          [shank, head, nut].forEach(m => {
+            m.userData = { partType: 'bolts' };
+            interactiveMeshes.push(m);
+            singleBolt.add(m);
+          });
+
+          singleBolt.userData = { baseX: 0 };
+          boltsGroup.add(singleBolt);
+        }
+
+        interactiveMeshes.push(leftShaftMesh, rightShaftMesh, leftKeyMesh, rightKeyMesh, leftFlangeMesh, rightFlangeMesh);
+      }
+
+      function updateCameraPosition() {
+        if (!camera) return;
+        const { radius, theta, phi, target } = camSpherical;
+        camera.position.x = target.x + radius * Math.sin(phi) * Math.cos(theta);
+        camera.position.y = target.y + radius * Math.cos(phi);
+        camera.position.z = target.z + radius * Math.sin(phi) * Math.sin(theta);
+        camera.lookAt(target);
+      }
+
+      function updateExplodedAssembly() {
+        if (!leftShaftMesh) return;
+        const factor = state.explode / 100; // 0 to 1
+
+        // Axial separation
+        leftFlangeGroup.position.x = -factor * 24;
+        rightFlangeGroup.position.x = factor * 24;
+
+        leftShaftMesh.position.x = leftShaftMesh.userData.baseX - factor * 56;
+        rightShaftMesh.position.x = rightShaftMesh.userData.baseX + factor * 56;
+
+        // Keys lift slightly and move with shafts so user sees key-shaft-hub fit
+        leftKeyMesh.position.x = leftKeyMesh.userData.baseX - factor * 42;
+        leftKeyMesh.position.y = leftKeyMesh.userData.baseY + factor * 10;
+
+        rightKeyMesh.position.x = rightKeyMesh.userData.baseX + factor * 42;
+        rightKeyMesh.position.y = rightKeyMesh.userData.baseY + factor * 10;
+
+        // Bolts slide axially outward
+        boltsGroup.children.forEach((bolt, idx) => {
+          const dir = idx % 2 === 0 ? 1 : -1;
+          bolt.position.x = dir * factor * 38;
+        });
+      }
+
+      function project3DToScreen(pos3D, width, height) {
+        const v = pos3D.clone().project(camera);
+        return {
+          x: (v.x * 0.5 + 0.5) * width,
+          y: (-(v.y * 0.5) + 0.5) * height,
+          visible: v.z < 1
+        };
+      }
+
+      function updateDimensionCallouts() {
+        const overlay = document.getElementById('dimLabelsOverlay');
+        if (!overlay || !camera) return;
+        overlay.style.opacity = state.showDims ? '1' : '0';
+        if (!state.showDims) return;
+
+        const wrapper = document.getElementById('canvasWrapper');
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        const ex = (state.explode / 100) * 24;
+
+        const anchors = [
+          { id: 'lbl-D3', pos: new THREE.Vector3(0, BASELINE.D3 / 2 + 4, 0) },
+          { id: 'lbl-D2', pos: new THREE.Vector3(ex + 8, BASELINE.D2 / 2, 24) },
+          { id: 'lbl-D1', pos: new THREE.Vector3(-ex - 26, BASELINE.D1 / 2 + 3, 0) },
+          { id: 'lbl-D',  pos: new THREE.Vector3(-ex - 62, BASELINE.D / 2 + 3, 0) },
+          { id: 'lbl-L',  pos: new THREE.Vector3(ex + BASELINE.L / 2, -BASELINE.D1 / 2 - 8, 0) },
+          { id: 'lbl-t',  pos: new THREE.Vector3(-ex - BASELINE.t / 2, -BASELINE.D3 / 2 - 6, 0) }
+        ];
+
+        anchors.forEach(a => {
+          const el = document.getElementById(a.id);
+          if (!el) return;
+          const p = project3DToScreen(a.pos, w, h);
+          if (p.visible && p.x > 10 && p.x < w - 10 && p.y > 10 && p.y < h - 10) {
+            el.style.display = 'block';
+            el.style.left = `${p.x}px`;
+            el.style.top = `${p.y}px`;
+          } else {
+            el.style.display = 'none';
+          }
+        });
+      }
+
+      function setup3DInteractions(wrapper, canvas) {
+        let isDragging = false;
+        let isPanning = false;
+        let prevX = 0;
+        let prevY = 0;
+        let downX = 0;
+        let downY = 0;
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        canvas.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          isPanning = e.button === 2 || e.shiftKey;
+          prevX = downX = e.clientX;
+          prevY = downY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          prevX = e.clientX;
+          prevY = e.clientY;
+
+          if (isPanning) {
+            camSpherical.target.x -= dx * 0.25;
+            camSpherical.target.y += dy * 0.25;
+          } else {
+            camSpherical.theta -= dx * 0.008;
+            camSpherical.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camSpherical.phi - dy * 0.008));
+          }
+          updateCameraPosition();
+        });
+
+        window.addEventListener('mouseup', (e) => {
+          if (isDragging) {
+            const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+            if (moveDist < 5 && e.button === 0) {
+              // Raycast component selection
+              const rect = canvas.getBoundingClientRect();
+              pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+              pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+              raycaster.setFromCamera(pointer, camera);
+
+              const visibleMeshes = interactiveMeshes.filter(m => m.visible && m.parent.visible);
+              const hits = raycaster.intersectObjects(visibleMeshes, false);
+              if (hits.length > 0) {
+                inspectPart(hits[0].object);
+              }
+            }
+          }
+          isDragging = false;
+          isPanning = false;
+        });
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          camSpherical.radius = Math.max(95, Math.min(420, camSpherical.radius + e.deltaY * 0.14));
+          updateCameraPosition();
+        }, { passive: false });
+
+        // Touch Support (Single-finger orbit + two-finger pinch zoom)
+        let lastTouchDist = 0;
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            isDragging = true;
+            prevX = e.touches[0].clientX;
+            prevY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            lastTouchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && isDragging) {
+            const dx = e.touches[0].clientX - prevX;
+            const dy = e.touches[0].clientY - prevY;
+            prevX = e.touches[0].clientX;
+            prevY = e.touches[0].clientY;
+            camSpherical.theta -= dx * 0.01;
+            camSpherical.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camSpherical.phi - dy * 0.01));
+            updateCameraPosition();
+          } else if (e.touches.length === 2) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const delta = lastTouchDist - dist;
+            lastTouchDist = dist;
+            camSpherical.radius = Math.max(95, Math.min(420, camSpherical.radius + delta * 0.45));
+            updateCameraPosition();
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+          isDragging = false;
+        });
+      }
+
+      function inspectPart(mesh) {
+        if (selectedMesh && selectedMesh.material && selectedMesh.material.emissive) {
+          selectedMesh.material.emissive.setHex(0x000000);
+        }
+        selectedMesh = mesh;
+        if (selectedMesh.material && selectedMesh.material.emissive) {
+          selectedMesh.material.emissive.setHex(0x1d4ed8);
+        }
+
+        const type = mesh.userData.partType || 'flange';
+        const info = PART_METADATA[type] || PART_METADATA.flange;
+        document.getElementById('inspPartName').textContent = info.name;
+        document.getElementById('inspStatusBadge').textContent = info.status;
+        document.getElementById('inspPartDesc').textContent = info.desc;
+        document.getElementById('inspPartMetrics').innerHTML = info.metrics.map(line => `<div>${line}</div>`).join('');
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+          updateDimensionCallouts();
+        }
+      }
+
+      // =========================================================================
+      // 6. EVENT LISTENERS & INITIALIZATION
+      // =========================================================================
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastText').textContent = msg;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }, 3200);
+      }
+
+      function bindUIEvents() {
+        // Torque slider
+        const torqueSlider = document.getElementById('inputTorque');
+        torqueSlider.addEventListener('input', (e) => {
+          state.torqueNm = parseFloat(e.target.value);
+          document.getElementById('lblTorqueInput').textContent = state.torqueNm;
+          updateEngineeringDashboard();
+        });
+
+        // Allowable stress numeric inputs
+        ['allowShaft', 'allowBolt', 'allowCrush'].forEach(id => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            const val = Math.max(1, parseFloat(e.target.value) || 1);
+            if (id === 'allowShaft') state.allowShaftShear = val;
+            if (id === 'allowBolt') state.allowBoltShear = val;
+            if (id === 'allowCrush') state.allowCrushing = val;
+            updateEngineeringDashboard();
+          });
+        });
+
+        // Exploded View Slider
+        document.getElementById('explodeSlider').addEventListener('input', (e) => {
+          state.explode = parseInt(e.target.value, 10);
+          document.getElementById('explodeVal').textContent = `${state.explode}%`;
+          updateExplodedAssembly();
+        });
+
+        // Camera presets
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.cam;
+            camSpherical.target.set(0, 0, 0);
+            if (mode === 'iso') {
+              camSpherical.radius = 215;
+              camSpherical.theta = 0.68;
+              camSpherical.phi = 1.08;
+            } else if (mode === 'front') {
+              camSpherical.radius = 205;
+              camSpherical.theta = 0.02;
+              camSpherical.phi = Math.PI / 2;
+            } else if (mode === 'side') {
+              camSpherical.radius = 215;
+              camSpherical.theta = Math.PI / 2;
+              camSpherical.phi = Math.PI / 2;
+            }
+            updateCameraPosition();
+          });
+        });
+
+        // Half-section toggle
+        document.getElementById('btnToggleSection').addEventListener('click', (e) => {
+          state.halfSection = !state.halfSection;
+          if (renderer) renderer.localClippingEnabled = state.halfSection;
+          e.target.textContent = `Half-Section: ${state.halfSection ? 'ON' : 'OFF'}`;
+          e.target.className = state.halfSection
+            ? 'px-2.5 py-1 text-[11px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 transition'
+            : 'px-2.5 py-1 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        });
+
+        // Dimensions overlay toggle
+        document.getElementById('btnToggleDims').addEventListener('click', (e) => {
+          state.showDims = !state.showDims;
+          e.target.textContent = `Dims: ${state.showDims ? 'ON' : 'OFF'}`;
+          e.target.className = state.showDims
+            ? 'px-2.5 py-1 text-[11px] font-mono rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 transition'
+            : 'px-2.5 py-1 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+        });
+
+        // Component Layer Visibility Toggles
+        document.querySelectorAll('.layer-toggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const layer = btn.dataset.layer;
+            state.layers[layer] = !state.layers[layer];
+            const active = state.layers[layer];
+
+            btn.style.opacity = active ? '1' : '0.42';
+            if (layer === 'shafts' && leftShaftMesh) {
+              leftShaftMesh.visible = active;
+              rightShaftMesh.visible = active;
+            } else if (layer === 'keys' && leftKeyMesh) {
+              leftKeyMesh.visible = active;
+              rightKeyMesh.visible = active;
+            } else if (layer === 'flanges' && leftFlangeGroup) {
+              leftFlangeGroup.visible = active;
+              rightFlangeGroup.visible = active;
+            } else if (layer === 'bolts' && boltsGroup) {
+              boltsGroup.visible = active;
+            }
+          });
+        });
+
+        // Reset baseline button
+        document.getElementById('btnResetInputs').addEventListener('click', () => {
+          state.torqueNm = BASELINE.torqueNm;
+          state.allowShaftShear = BASELINE.allowShaftShear;
+          state.allowBoltShear = BASELINE.allowBoltShear;
+          state.allowCrushing = BASELINE.allowCrushing;
+          state.explode = 0;
+
+          document.getElementById('inputTorque').value = BASELINE.torqueNm;
+          document.getElementById('lblTorqueInput').textContent = BASELINE.torqueNm;
+          document.getElementById('allowShaft').value = BASELINE.allowShaftShear;
+          document.getElementById('allowBolt').value = BASELINE.allowBoltShear;
+          document.getElementById('allowCrush').value = BASELINE.allowCrushing;
+          document.getElementById('explodeSlider').value = 0;
+          document.getElementById('explodeVal').textContent = '0%';
+
+          updateExplodedAssembly();
+          updateEngineeringDashboard();
+          showToast('Reset to problem baseline parameters (T = 81 N·m).');
+        });
+
+        // Copy summary report button
+        document.getElementById('btnExportReport').addEventListener('click', () => {
+          const res = computeCouplingAnalysis();
+          const summary = [
+            'PROTECTED-TYPE RIGID FLANGED COUPLING — CAE ANALYSIS SUMMARY',
+            `Design Torque: ${state.torqueNm} N·m (${res.T_Nmm} N·mm)`,
+            `Geometry: D=${BASELINE.D}mm, D1=${BASELINE.D1}mm, D2=${BASELINE.D2}mm, D3=${BASELINE.D3}mm, L=${BASELINE.L}mm, t=${BASELINE.t}mm, Key=${BASELINE.W}x${BASELINE.H}x${BASELINE.lk}mm, Bolts=${BASELINE.nBolts}xM${BASELINE.dBolt}`,
+            '--- FAILURE VERIFICATION ---',
+            ...res.modes.map(m => `${m.name}: ${m.calc.toFixed(2)} MPa / ${m.allow} MPa | FoS = ${m.fos.toFixed(2)}x [${getStatusMeta(m.fos).label}]`),
+            `Governing Min FoS: ${res.minFosMode.fos.toFixed(2)}x (${res.minFosMode.name})`
+          ].join('\n');
+
+          const tempArea = document.createElement('textarea');
+          tempArea.value = summary;
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempArea);
+          showToast('CAE engineering summary copied to clipboard.');
+        });
+      }
+
+      // Initialize application on window load
+      window.addEventListener('load', () => {
+        bindUIEvents();
+        updateEngineeringDashboard();
+        renderPrototypeComparisonSection();
+        init3DScene();
+      });
+    })();
+  </script>
+</body>
+</html>
